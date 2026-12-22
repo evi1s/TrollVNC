@@ -82,10 +82,15 @@ jobs:
 
       - name: Install dependencies
         run: |
-          # Install xcbeautify for build output formatting
-          # Install ldid for iOS code signing
-          # Install 7zip for compression
-          brew install xcbeautify ldid-procursus p7zip make
+          brew install xcbeautify p7zip make
+
+          LDID_URL="https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_x86_64"
+          LDID_SHA256="d15baf446b7908b202210f3d852e8ba794c6fba4d7f83fe55f9db89b2a2ff9f6"
+          curl --fail --location --retry 3 --output /tmp/ldid "$LDID_URL"
+          echo "$LDID_SHA256  /tmp/ldid" | shasum -a 256 -c -
+          chmod 0755 /tmp/ldid
+          sudo install -m 0755 /tmp/ldid /usr/local/bin/ldid
+          test -x /usr/local/bin/ldid
 
       - name: Checkout roothide/theos
         uses: actions/checkout@v4
@@ -106,7 +111,7 @@ jobs:
       - name: Setup Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: "16.2"
+          xcode-version: "16.4"
 
       - name: Generate Managed.plist (managed build)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.is_managed == true }}
